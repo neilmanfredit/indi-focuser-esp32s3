@@ -77,7 +77,7 @@ pip install trimesh manifold3d numpy networkx lxml scipy
 ./build_plate.py -D knob_d=27.4  # rebuilds every STL and the plate
 ```
 
-Parts shared with the NexStar mount are in `../common/`, so keep that folder alongside this one. The script stops if parts collide, are not watertight, or do not fit the plate. If the gauge is tight or loose on the motor shaft, change `shaft_fit` the same way.
+Parts shared with the other mounts are in `../common/`, so keep that folder alongside this one. The script stops if parts collide, are not watertight, or do not fit the plate. If the gauge is tight or loose on the motor shaft, change `shaft_fit` the same way.
 
 ## Why rev 3 was replaced
 

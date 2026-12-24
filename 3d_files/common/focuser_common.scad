@@ -31,6 +31,8 @@ cd       = gear_m * (z_big + z_small) / 2;   // 37.5
 
 // -- Motor plate ---------------------------------------------------------------
 plate_t = 5;  pocket = 1.5;  bolt_y = 30;
+plate_u = [-39, 39];           // plate edges either side of the motor shaft
+plate_bolts = [-bolt_y, bolt_y];
 bolt_z = [-38, -52];
 plate_slot = 0;      // length of adjustment slots in the plate, 0 = round holes
 m4 = 4.5;
@@ -121,12 +123,10 @@ module motor_plate() {
     zc = -cd - shaft_offset;                       // motor body centre
     difference() {
         linear_extrude(plate_t) difference() {
-            translate([-39, -64]) offset(4) offset(-4) square([78, 35]);
+            translate([plate_u[0], -64]) offset(4) offset(-4) square([plate_u[1] - plate_u[0], 35]);
             translate([0, -cd]) circle(d = 10.4);  // motor boss
-            for (s = [-1, 1]) {
-                translate([s * tab_pitch / 2, zc]) circle(d = 4.4);
-                for (z = bolt_z) translate([s * bolt_y, z]) rotate(90) slot(plate_slot, m4);
-            }
+            for (s = [-1, 1]) translate([s * tab_pitch / 2, zc]) circle(d = 4.4);
+            for (y = plate_bolts, z = bolt_z) translate([y, z]) rotate(90) slot(plate_slot, m4);
         }
         // locating pocket on the motor side
         translate([0, 0, plate_t - pocket]) linear_extrude(5) {

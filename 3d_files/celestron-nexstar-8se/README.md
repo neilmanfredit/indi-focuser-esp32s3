@@ -79,7 +79,7 @@ Electronics and wiring are the same as the other mounts: [docs/wiring.md](../../
 
 ## Change a dimension
 
-`./build_plate.py -D knob_d=13.0` rebuilds everything. Requirements are listed in the script. Parts shared with the RVO mount are in `../common/`.
+`./build_plate.py -D knob_d=13.0` rebuilds everything. Requirements are listed in the script. Parts shared with the other mounts are in `../common/`.
 
 ## Why rev 3 was replaced
 
