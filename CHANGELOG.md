@@ -6,6 +6,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+- RVO Horizon 60 ED mount redesigned (rev 4): gear grips the coarse knob, adjustable bracket, printed straps, larger electronics box, single print plate. Rev 3 archived. Not yet test-fitted.
+
+---
+
 ## [1.0.0] — Initial release
 
 ### Added

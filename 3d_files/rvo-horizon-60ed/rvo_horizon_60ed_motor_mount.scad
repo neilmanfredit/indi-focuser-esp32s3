@@ -1,268 +1,277 @@
 // ============================================================================
-// RVO Horizon 60 ED — 28BYJ-48 Motor Focuser Mount   (rev 2 — corrected)
+// RVO Horizon 60 ED - 28BYJ-48 motor focuser mount            (rev 4)
 // ============================================================================
+// Replaces rev 1-3, which could not be assembled (see README.md).
 //
-// REV 2 CHANGES (pre-print geometry review):
-//   - Motor axis now PARALLEL to the focuser knob shaft (was perpendicular —
-//     gears could never mesh). Motor mounts on a separate flat side plate.
-//   - Clamp bolts removed from mid-height (they passed through the focuser
-//     body). Clamp is now a closed-top channel with a bolted bottom plate.
-//   - Focuser slot no longer cuts through the top face.
-//   - gear_width reduced 8 → 6 mm so the pinion fits on the 28BYJ-48 shaft
-//     behind the 4 mm motor plate.
+// Nothing on the telescope is dismantled: the large gear grips the OUTSIDE of
+// the coarse knob, and the bracket bolts or straps under the focuser.
 //
-// Parts:  1. clamp_body        — closed-top channel, open bottom
-//         2. clamp_lid         — bottom plate, bolts up into the walls
-//         3. focuser_knob_gear — 40T herringbone, replaces coarse knob
-//         4. motor_pinion      — 10T herringbone on motor D-shaft
-//         5. electronics_box / 6. electronics_lid
-//         7. motor_plate       — flat plate bolted to the clamp side wall,
-//                                carries the motor at 37.5 mm centre distance
+// Assembly frame: knob axis = X axis (X+ = outboard), Y = optical axis, Z = up.
+//                 X = 0 is the outer face of the bracket's two legs.
 //
-// Hardware: M3×10 ×4 (bottom plate) · M3×10 ×2 (motor plate)
-//           M3 heat-set ×6 · M2×8 ×2 (motor tabs, self-tap) · M3 grub ×1
-//
-// Print:   PETG · 0.2 mm · 4 walls · 30% (45% gears) · no supports
-//          clamp_body: TOP face on bed. All other parts: flat face on bed.
+// Export one part:  openscad -D 'part="bracket"' -o bracket.stl <this file>
+// Parts: fit_gauge bracket motor_plate knob_gear pinion ebox ebox_lid
+//        clamp_ring strap (x6)    assembly (view only)
+// ============================================================================
+part = "assembly";
+$fn  = 72;
+
+// -- MEASURE THESE ON YOUR TELESCOPE -----------------------------------------
+knob_d     = 27.6;   // outside diameter the gear grips (recorded July 2026)
+knob_clear = 0.3;    // added to knob_d for the bore
+under_drop = 18;     // knob centre down to focuser underside. 11-25 fits as is;
+                     // only affects the assembly view
+// Optional exact fixing holes, as [x, y] from the bracket's outer edge and
+// centreline, e.g. [[-20,-10],[-20,10]]. Empty = universal slots.
+mount_holes = [];
+
+// -- 28BYJ-48 (typical drawing values; clones vary slightly) ------------------
+motor_d       = 28.2;
+motor_len     = 19.2;
+shaft_offset  = 8;     // shaft is NOT central: 8 mm off the body centre
+tab_pitch     = 35;
+tab_w         = 7;
+tab_span      = 42;
+shaft_d       = 5.0;
+shaft_flats   = 3.0;   // two flats, 3 mm across
+shaft_len     = 10;    // from mounting face
+shaft_fit     = 0.15;  // bore clearance, total
+
+// -- Gears: 20 deg involute spur, 4:1 ----------------------------------------
+gear_m   = 1.25;
+z_big    = 48;
+z_small  = 12;
+shift    = 0.25;       // profile shift: + pinion, - gear (avoids undercut)
+backlash = 0.12;       // tooth thinning per gear, mm
+gear_w   = 7;
+pinion_w = 10;
+cd       = gear_m * (z_big + z_small) / 2;   // 37.5
+
+// -- Bracket and plate ---------------------------------------------------------
+base_t = 6;   base_w = 62;   base_l = 80;
+leg_t  = 6;   leg_h  = 41;   leg_in = 23.5;  // legs run from |Y|=23.5 to 40
+plate_t = 5;  pocket = 1.5;  bolt_y = 30;
+bolt_z = [-38, -52];
+m4 = 4.5;
+
+// -- Electronics box -----------------------------------------------------------
+wall = 2.4;
+box_x = 72;  box_y = 67;  box_z = 30;         // internal
+nano = [45, 18];  uln = [35, 32];  brd_clear = 0.6;  ledge = 5;
+
+// ============================================================================
+// Involute gear
+// ============================================================================
+function inv(a)  = tan(a) * 180 / PI - a;                       // degrees
+function pol(r,a) = [r * cos(a), r * sin(a)];
+module gear2d(z, x) {
+    pa = 20;
+    rp = gear_m * z / 2;  rb = rp * cos(pa);
+    ra = rp + gear_m * (1 + x);
+    rf = rp - gear_m * (1.25 - x);
+    // half tooth angle at the pitch circle
+    hp = (PI * gear_m / 2 + 2 * x * gear_m * tan(pa) - backlash) / (2 * rp) * 180 / PI;
+    hb = hp + inv(pa);                       // half angle at the base circle
+    r0 = max(rb, rf);  n = 10;
+    flank = [for (i = [0:n]) let (r = r0 + (ra - r0) * i / n) [r, hb - inv(acos(min(1, rb / r)))]];
+    circle(r = rf, $fn = 180);
+    for (k = [0:z-1]) rotate(k * 360 / z)
+        polygon(concat([pol(rf - 0.3, -flank[0][1])],
+                       [for (p = flank) pol(p[0], -p[1])],
+                       [for (i = [n:-1:0]) pol(flank[i][0], flank[i][1])],
+                       [pol(rf - 0.3, flank[0][1])]));
+}
+module double_d(c = shaft_fit) {
+    intersection() { circle(d = shaft_d + c); square([shaft_d + 2, shaft_flats + c], center = true); }
+}
+module slot(len, d) { hull() for (s = [-1, 1]) translate([s * len / 2, 0]) circle(d = d); }
+
+// ============================================================================
+// Parts, each in print orientation (flat face at Z=0, no supports)
 // ============================================================================
 
-$fn = 64;
-
-// ── Focuser dimensions — VERIFY WITH CALIPERS ────────────────────────────────
-focuser_body_w   = 58;    // focuser body width (across, knob-to-knob faces)
-focuser_body_h   = 30;    // focuser body height
-focuser_shaft_d  = 27.9;  // MEASURED 27.60 coarse hollow shaft + 0.3 clearance
-knob_axis_y      = 15;    // knob shaft position along clamp depth (mid)
-clamp_length     = 30;    // clamp depth along optical axis
-clamp_wall       = 8;     // side wall thickness (houses heat-sets)
-clamp_top        = 6;     // top wall thickness
-slot_clear       = 0.4;   // clearance around focuser body
-
-// ── Motor (28BYJ-48) ─────────────────────────────────────────────────────────
-motor_body_d     = 28.2;
-motor_boss_d     = 10.2;  // front boss clearance
-motor_boss_h     = 2.0;   // counterbore depth for boss
-motor_shaft_d    = 5.0;
-motor_hole_pitch = 35;    // tab hole spacing
-
-// ── Gears — herringbone, module 1.5 ──────────────────────────────────────────
-gear_module      = 1.5;
-gear_teeth_large = 40;
-gear_teeth_small = 10;
-gear_width       = 6;     // rev2: was 8 — must not exceed usable shaft length
-herring_angle    = 30;
-
-gear_r_large     = (gear_module * gear_teeth_large) / 2;   // 30.0
-gear_r_small     = (gear_module * gear_teeth_small) / 2;   //  7.5
-centre_distance  = gear_r_large + gear_r_small;            // 37.5
-
-// ── Derived clamp dims ───────────────────────────────────────────────────────
-fw      = focuser_body_w + slot_clear + clamp_wall * 2;    // 74.4 outer width
-slot_h  = focuser_body_h + slot_clear;                     // 30.4 inner height
-fh      = slot_h + clamp_top;                              // 36.4 outer height
-knob_z  = slot_h / 2;                                      // knob axis height
-
-// ── Motor plate ──────────────────────────────────────────────────────────────
-plate_t          = 4;     // motor plate thickness (shaft protrudes ~6.5 mm)
-plate_w          = 44;    // plate width (covers motor housing)
-plate_bolt_z     = 28;    // height of the two plate-to-wall bolts
-motor_z          = knob_z + centre_distance;   // motor axis height = 52.5
-
-// ── Electronics box ──────────────────────────────────────────────────────────
-ebox_w = 52;  ebox_h = 28;  ebox_d = 18;  ebox_wall = 2.5;
-usb_w  = 12;  usb_h  = 6;
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-module m3_heatset(h=6) { cylinder(d=4.5, h=h); }
-module m3_clear(h=20)  { cylinder(d=3.4, h=h); }
-module m2_selftap(h=8) { cylinder(d=1.8, h=h); }
-
-module d_shaft(d, flat_depth, h) {
-    intersection() {
-        cylinder(d=d, h=h);
-        translate([-(d/2 - flat_depth), -d/2, 0]) cube([d, d, h]);
-    }
+// Print FIRST: a 3 mm ring for the knob, with a motor-shaft hole in the tab.
+module fit_gauge() linear_extrude(3) difference() {
+    union() { circle(d = knob_d + 8); translate([0, -6]) square([32, 12]); }
+    circle(d = knob_d + knob_clear);
+    translate([24.5, 0]) double_d();
 }
 
-module gear_2d(teeth, mod) {
-    // Additive trapezoidal tooth profile — robust for FDM printing
-    pitch_r = (mod * teeth) / 2;
-    add_r   = pitch_r + mod;
-    ded_r   = pitch_r - 1.25 * mod;
-    tw_root = PI * mod * 0.62;   // tooth width at root
-    tw_tip  = PI * mod * 0.34;   // tooth width at tip
+// Slides over the coarse knob. The fingers are squeezed by clamp_ring.
+hub_od = knob_d + knob_clear + 6;  hub_h = 11;
+module knob_gear() difference() {
     union() {
-        circle(r=ded_r);
-        for (i = [0:teeth-1])
-            rotate([0, 0, i * 360/teeth])
-                polygon([[-tw_root/2, ded_r-0.2], [tw_root/2, ded_r-0.2],
-                         [ tw_tip/2,  add_r],     [-tw_tip/2, add_r]]);
+        linear_extrude(gear_w, convexity = 8) gear2d(z_big, -shift);
+        cylinder(d = hub_od, h = gear_w + hub_h);
+        translate([0, 0, gear_w + hub_h - 1]) cylinder(d1 = hub_od, d2 = hub_od + 0.8, h = 1);
     }
+    translate([0, 0, -1]) cylinder(d = knob_d + knob_clear, h = 40);
+    translate([0, 0, -0.01]) cylinder(d1 = knob_d + knob_clear + 1, d2 = knob_d + knob_clear, h = 0.6);
+    for (a = [0:60:359]) rotate(a) translate([0, -0.8, gear_w + 0.6]) cube([40, 1.6, 40]);
 }
 
-// Herringbone: twist derived from the helix angle for THIS gear's size.
-// (rev 3 fix — twist was previously a fixed 30 deg, shearing teeth to ~87
-//  deg overhangs and forcing supports. Correct twist = helix arc / pitch
-//  circumference, ~3.3 deg on the 40T, ~13 deg on the 10T.)
-function hb_twist(teeth, mod, half_w, helix) =
-    tan(helix) * half_w / (PI * mod * teeth) * 360;
-
-module hb_gear(teeth, mod, width, helix) {
-    half = width / 2;
-    tw   = hb_twist(teeth, mod, half, helix);
-    translate([0, 0, half])
-        for (h = [0, 1]) mirror([0, 0, h])
-            linear_extrude(height=half, twist=tw, slices=6, convexity=6)
-                gear_2d(teeth, mod);
+// Split ring round the gear's fingers, closed with one M3x16 and nut.
+module clamp_ring() difference() {
+    linear_extrude(8) difference() {
+        union() { circle(d = hub_od + 8.6); translate([0, -6.5]) square([hub_od/2 + 12, 13]); }
+        circle(d = hub_od + 0.6);
+        translate([0, -1.5]) square([40, 3]);
+    }
+    translate([hub_od/2 + 8, 10, 4]) rotate([90, 0, 0]) cylinder(d = 3.4, h = 20);
 }
 
-// ── PART 1: Clamp body — closed top, open bottom ─────────────────────────────
-// PRINT: top face (z = fh) on the bed. Slot walls vertical, no supports.
-module clamp_body() {
+// Flexible strap half. The T end stops in the slot; two halves overlap and
+// are joined with two M3 screws and nuts. 2 pairs bracket, 1 pair box.
+strap_len = 150;
+module strap() linear_extrude(1.2) difference() {
+    union() {
+        translate([0, -5.5]) square([strap_len, 11]);
+        translate([0, -8]) square([6, 16]);
+    }
+    for (x = [30:6:strap_len - 5]) translate([x, 0]) circle(d = 3.4, $fn = 24);
+}
+
+// Bore opens on the motor side; blind end stops the pinion sliding inwards.
+// Printed bore-up.
+module pinion() difference() {
+    linear_extrude(pinion_w, convexity = 8) gear2d(z_small, shift);
+    translate([0, 0, pinion_w - 6.4]) linear_extrude(10) double_d();
+    translate([0, 0, pinion_w - 0.4]) linear_extrude(0.5) offset(0.25) double_d();
+}
+
+// Carries the motor. Drawn in the YZ plane, outer face down on the bed.
+module motor_plate() {
+    zc = -cd - shaft_offset;                       // motor body centre
     difference() {
-        cube([fw, clamp_length, fh]);
-
-        // Focuser slot — open at the bottom, closed at the top
-        translate([clamp_wall, -1, -1])
-            cube([focuser_body_w + slot_clear, clamp_length + 2, slot_h + 1]);
-
-        // Knob shaft clearance holes — BOTH side walls (choose either side)
-        for (sx = [0, 1])
-            translate([sx * fw, knob_axis_y, knob_z])
-                rotate([0, 90, 0])
-                    translate([0, 0, -fw/2]) cylinder(d=20, h=fw);
-
-        // Bottom-plate heat-sets: vertical, up into the wall bottoms
-        for (x = [clamp_wall/2, fw - clamp_wall/2])
-            for (y = [clamp_length * 0.25, clamp_length * 0.75])
-                translate([x, y, -0.1]) m3_heatset(6);
-
-        // Motor-plate heat-sets: horizontal, into BOTH side wall outer faces
-        for (sx = [0, 1])
-            for (y = [clamp_length * 0.25, clamp_length * 0.75])
-                translate([sx == 0 ? 6 : fw - 6, y, plate_bolt_z])
-                    rotate([0, sx == 0 ? -90 : 90, 0])
-                        m3_heatset(6);
+        linear_extrude(plate_t) difference() {
+            translate([-39, -64]) offset(4) offset(-4) square([78, 35]);
+            translate([0, -cd]) circle(d = 10.4);  // motor boss
+            for (s = [-1, 1]) {
+                translate([s * tab_pitch / 2, zc]) circle(d = 4.4);
+                for (z = bolt_z) translate([s * bolt_y, z]) circle(d = m4);
+            }
+        }
+        // locating pocket on the motor side
+        translate([0, 0, plate_t - pocket]) linear_extrude(5) {
+            translate([0, zc]) circle(d = motor_d + 0.6);
+            translate([0, zc]) square([tab_span + 1, tab_w + 1], center = true);
+            translate([-9, -70]) square([18, 70 + zc]);         // cable block
+        }
     }
 }
 
-// ── PART 2: Clamp lid (bottom plate) ─────────────────────────────────────────
-// Closes the slot from below; the focuser is clamped between body and plate.
-module clamp_lid() {
-    difference() {
-        cube([fw, clamp_length, 4]);
-        for (x = [clamp_wall/2, fw - clamp_wall/2])
-            for (y = [clamp_length * 0.25, clamp_length * 0.75])
-                translate([x, y, -0.1]) m3_clear(6);
-    }
-}
-
-// ── PART 3: Focuser knob gear — 40T ──────────────────────────────────────────
-module focuser_knob_gear() {
-    hub_d = 36;   // must exceed the 27.9 bore; ~4 mm wall
+// Printed upside down: the face that meets the focuser is on the bed.
+module bracket() {
     difference() {
         union() {
-            hb_gear(gear_teeth_large, gear_module, gear_width, herring_angle);
-            translate([0, 0, gear_width]) cylinder(d=hub_d, h=8);   // hub
+            translate([-base_w, -base_l/2, 0]) cube([base_w, base_l, base_t]);
+            for (s = [0, 1]) mirror([0, s, 0]) {
+                translate([-leg_t, leg_in, 0]) cube([leg_t, base_l/2 - leg_in, base_t + leg_h]);
+                // gusset, clear of the nuts
+                translate([0, base_l/2, base_t]) rotate([90, 0, 0]) linear_extrude(4)
+                    polygon([[-leg_t, -1], [-leg_t - 24, -1], [-leg_t - 24, 0], [-leg_t, 32]]);
+            }
         }
-        // Plain bore — shaft is round, clamped by grub screws
-        translate([0, 0, -0.1])
-            cylinder(d=focuser_shaft_d, h=gear_width + 8 + 0.2);
-        // 3 x M3 grubs at 120 deg into the hub for a large plain shaft
-        for (a = [0, 120, 240])
-            rotate([0, 0, a])
-                translate([0, hub_d/2 + 2, gear_width + 4])
-                    rotate([90, 0, 0]) cylinder(d=2.5, h=hub_d/2 - focuser_shaft_d/2 + 4);
-    }
-}
-
-// ── PART 4: Motor pinion — 10T ───────────────────────────────────────────────
-module motor_pinion() {
-    difference() {
-        hb_gear(gear_teeth_small, gear_module, gear_width, herring_angle);
-        translate([0, 0, -0.1]) d_shaft(motor_shaft_d, 1.2, gear_width + 0.2);
-        translate([0, gear_r_small + 2, gear_width/2])
-            rotate([90, 0, 0]) cylinder(d=1.6, h=gear_r_small + 3);
-    }
-}
-
-// ── PART 7: Motor plate ──────────────────────────────────────────────────────
-// Flat plate, bolts to the clamp side wall. Motor mounts on the OUTER face,
-// shaft through the plate; pinion sits between plate and knob gear.
-// PRINT: flat on the bed.
-// Local coords: X = plate width (maps to clamp Y), Y = plate height (clamp Z).
-module motor_plate() {
-    plate_h = motor_z + motor_body_d/2 + 8;    // ≈ 74.6
-
-    difference() {
-        // Plate with rounded top
-        hull() {
-            cube([plate_w, 10, plate_t]);
-            translate([plate_w/2, plate_h - plate_w/2, 0])
-                cylinder(d=plate_w, h=plate_t);
+        // height adjustment slots in the legs
+        for (s = [-1, 1]) translate([1, s * bolt_y, base_t + 21]) rotate([0, -90, 0])
+            linear_extrude(leg_t + 2) slot(28, m4);
+        // fixings to the focuser
+        translate([0, 0, -1]) linear_extrude(base_t + 2) {
+            if (len(mount_holes) > 0) for (p = mount_holes) translate(p) circle(d = m4);
+            else for (y = [-15, -5, 5, 15]) translate([-base_w/2, y]) slot(42, m4);
+            // slots for the printed straps
+            for (s = [-1, 1], x = [-18, -base_w + 6]) translate([x, s * 27.5]) square([4, 12.5], center = true);
         }
-
-        // Knob shaft / gear-hub clearance
-        translate([plate_w/2 - (clamp_length/2 - knob_axis_y), knob_z, -1])
-            cylinder(d=32, h=plate_t + 2);  // 27.6 shaft clearance
-
-        // Bolt holes to the clamp wall heat-sets
-        for (x = [plate_w/2 - (clamp_length/2 - clamp_length*0.25),
-                  plate_w/2 + (clamp_length*0.75 - clamp_length/2)])
-            translate([x, plate_bolt_z, -1]) m3_clear(plate_t + 2);
-
-        // Motor boss counterbore (outer face) + through hole
-        translate([plate_w/2, motor_z, plate_t - motor_boss_h])
-            cylinder(d=motor_boss_d, h=motor_boss_h + 1);
-        translate([plate_w/2, motor_z, -1])
-            cylinder(d=motor_shaft_d + 3, h=plate_t + 2);
-
-        // Motor tab screws (M2 self-tap) on the 35 mm pitch
-        for (dx = [-motor_hole_pitch/2, motor_hole_pitch/2])
-            translate([plate_w/2 + dx, motor_z, -1]) m2_selftap(plate_t + 2);
     }
 }
 
-// ── PART 5/6: Electronics box + lid ──────────────────────────────────────────
-module electronics_box() {
-    ew = ebox_w + ebox_wall*2;  eh = ebox_h + ebox_wall*2;  ed = ebox_d + ebox_wall;
-    difference() {
-        cube([ew, ed, eh]);
-        translate([ebox_wall, ebox_wall, ebox_wall]) cube([ebox_w, ebox_d, ebox_h + 1]);
-        translate([ew/2 - usb_w/2, -0.1, eh/2 - usb_h/2]) cube([usb_w, ebox_wall + 0.2, usb_h]);
-        translate([ew/2 - 6, ed - ebox_wall - 0.1, eh/2 - 4]) cube([12, ebox_wall + 0.2, 8]);
-        for (i = [0:3]) translate([ebox_wall + i*11, ed/2, eh - 0.1]) cube([6, 6, ebox_wall + 0.2]);
-        for (x = [ebox_wall + 4, ew - ebox_wall - 4])
-            for (y = [4, ed - 4])
-                translate([x, y, eh - 0.1]) m3_heatset(4);
+module corner_posts(b) {   // open corner cradle with a ledge under each corner
+    c = b + [brd_clear, brd_clear];
+    for (sx = [0, 1], sy = [0, 1]) translate([sx * c[0], sy * c[1], 0]) mirror([sx, 0, 0]) mirror([0, sy, 0]) {
+        cube([3, 3, ledge]);
+        translate([-1.6, -1.6, 0]) cube([1.6, 5.6, ledge + 3]);
+        translate([-1.6, -1.6, 0]) cube([4.6, 1.6, ledge + 3]);
     }
 }
-
-module electronics_lid() {
-    ew = ebox_w + ebox_wall*2;  ed = ebox_d + ebox_wall;
-    difference() {
-        cube([ew, ed, ebox_wall + 1]);
-        for (x = [ebox_wall + 4, ew - ebox_wall - 4])
-            for (y = [4, ed - 4])
-                translate([x, y, -0.1]) m3_clear(ebox_wall + 2);
+bx = box_x + 2*wall;  by = box_y + 2*wall;
+boss = [for (x = [wall + 3, bx - wall - 3], y = [wall + 3, by - wall - 3]) [x, y]];
+nano_y = wall + 8;
+module ebox() difference() {
+    union() {
+        difference() {
+            cube([bx, by, box_z + wall]);
+            translate([wall, wall, wall]) cube([box_x, box_y, box_z + 1]);
+        }
+        for (p = boss) translate([p[0], p[1], 0]) cylinder(d = 7.4, h = box_z + wall);
+        // fill the corner behind each boss
+        for (x = [0.5, bx - 5.5], y = [0.5, by - 5.5]) translate([x, y, 0]) cube([5, 5, box_z + wall]);
+        translate([wall + 0.8, nano_y, wall - 0.01]) corner_posts(nano);
+        translate([wall + 28, nano_y + 22, wall - 0.01]) corner_posts(uln);
+        // strap ears
+        for (x = [-9, bx - 1]) translate([x, by/2 - 12, 0]) cube([10, 24, 4]);
     }
+    for (p = boss) translate([p[0], p[1], wall + box_z - 12]) cylinder(d = 2.7, h = 20);   // M3 self-tap
+    // USB-C plug, sized for the Nano fitted either way up
+    translate([-1, nano_y + nano[1]/2 + brd_clear/2 - 6.5, wall + 0.2]) cube([wall + 2, 13, 11.5]);
+    // motor lead drops in from the top
+    translate([bx - wall - 1, by/2 - 4, wall + box_z - 9]) cube([wall + 2, 8, 20]);
+    for (i = [0:5]) translate([18 + i * 8, by - wall - 1, 12]) cube([3, wall + 2, 12]);     // vents
+    for (x = [-6, bx + 2.5]) translate([x, by/2 - 6.25, -1]) cube([3.5, 12.5, 8]);
+}
+module ebox_lid() difference() {
+    union() {
+        cube([bx, by, wall]);
+        difference() {     // locating rim
+            translate([wall + 0.3, wall + 0.3, 0]) cube([box_x - 0.6, box_y - 0.6, wall + 2]);
+            translate([wall + 2, wall + 2, wall]) cube([box_x - 4, box_y - 4, 5]);
+            for (p = boss) translate([p[0], p[1], wall]) cylinder(d = 8.4, h = 5);
+        }
+    }
+    for (p = boss) translate([p[0], p[1], -1]) cylinder(d = 3.4, h = 9);
 }
 
-// ── Render (review layout) ───────────────────────────────────────────────────
-clamp_body();
-translate([0, 45, 0])   clamp_lid();
-translate([110, 0, 0])  focuser_knob_gear();
-translate([160, 0, 0])  motor_pinion();
-translate([110, 90, 0]) motor_plate();
-translate([0, 95, 0])   electronics_box();
-translate([70, 95, 0])  electronics_lid();
+// ============================================================================
+// Assembly placement (shared with check_fit.py via part="asm_...")
+// ============================================================================
+gx = 7;                                  // inner face of the large gear
+module yz(x) translate([x, 0, 0]) rotate([90, 0, 90]) children();
+module a_bracket() translate([0, 0, -under_drop]) mirror([0, 0, 1]) bracket();
+module a_plate()   translate([plate_t, 0, 0]) mirror([1, 0, 0]) yz(0) motor_plate();
+module a_gear()    yz(gx) rotate(90 + 180/z_big) knob_gear();
+module a_ring()    yz(16) rotate(90) clamp_ring();
+module a_pinion()  translate([plate_t + 0.5 + pinion_w, 0, -cd]) mirror([1,0,0]) yz(0) rotate(90) pinion();
+module a_motor()   translate([pocket, 0, -cd]) {
+    translate([0, 0, -shaft_offset]) rotate([0, -90, 0]) cylinder(d = motor_d, h = motor_len);
+    translate([-0.8, -tab_span/2, -shaft_offset - tab_w/2]) cube([0.8, tab_span, tab_w]);
+    translate([-17, -7.5, -shaft_offset - 17.5]) cube([17, 15, 10]);
+    yz(0) cylinder(d = 9, h = 1.5);
+    yz(0) cylinder(d = shaft_d, h = shaft_len - 6);
+    yz(0) linear_extrude(shaft_len) rotate(90) double_d(0);
+}
+module a_knob()    yz(4) cylinder(d = knob_d, h = 22);
 
-// ── Assembly ─────────────────────────────────────────────────────────────────
-// 1. Remove the coarse focus knob from the shaft (loosen its grub screw).
-// 2. Slide clamp_body over the focuser from below; fit clamp_lid, 4 × M3.
-// 3. Bolt motor_plate to the clamp side wall (knob side), 2 × M3.
-// 4. Fit motor to the plate outer face: boss into counterbore,
-//    2 × M2 self-tap through the tab holes.
-// 5. Pinion onto the motor D-shaft; knob gear onto the focuser shaft.
-//    Slide both along their shafts until the herringbones align, then
-//    tighten grub screws. Mesh should be smooth with slight play.
+if (part == "fit_gauge")   fit_gauge();
+if (part == "bracket")     bracket();
+if (part == "motor_plate") motor_plate();
+if (part == "knob_gear")   knob_gear();
+if (part == "pinion")      pinion();
+if (part == "ebox")        ebox();
+if (part == "ebox_lid")    ebox_lid();
+if (part == "clamp_ring")  clamp_ring();
+if (part == "strap")       strap();
+if (part == "asm_ring")    a_ring();
+if (part == "asm_bracket") a_bracket();
+if (part == "asm_plate")   a_plate();
+if (part == "asm_gear")    a_gear();
+if (part == "asm_pinion")  a_pinion();
+if (part == "asm_motor")   a_motor();
+if (part == "asm_knob")    a_knob();
+if (part == "assembly") {
+    color("#33507a") a_bracket();
+    color("#5f86b8") a_plate();
+    color("#c8a82c") a_gear();
+    color("#e08a2c") a_pinion();
+    color("#5f86b8") a_ring();
+    color("silver")  a_motor();
+    color("#333")    a_knob();
+}

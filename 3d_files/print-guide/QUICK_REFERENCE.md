@@ -44,14 +44,9 @@ One-page cheat sheet. Full details in [PRINT_GUIDE.md](PRINT_GUIDE.md).
 
 ## RVO Horizon 60 ED — parts list
 
-| # | Part | Qty | Settings | Flat face down |
-|---|------|-----|----------|---------------|
-| 1 | Clamp body | 1 | Structural | Back face |
-| 2 | Clamp lid | 1 | Structural | Outer face |
-| 3 | Focuser knob gear | 1 | **Gears** | Non-herringbone face |
-| 4 | Motor pinion | 1 | **Gears** | Flat face |
-| 5 | Electronics box | 1 | Structural | Open top up |
-| 6 | Electronics lid | 1 | Structural | Outer face |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [RVO README](../rvo-horizon-60ed/README.md).
+
+> ⚠ Measure `knob_d` with calipers and print the fit gauge first. Default 27.6 mm.
 
 ---
 

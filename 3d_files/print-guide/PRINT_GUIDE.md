@@ -114,14 +114,7 @@ Correct orientation is critical — wrong orientation produces weak layer lines 
 
 ### RVO Horizon 60 ED
 
-| Part | Orientation | Notes |
-|------|------------|-------|
-| Clamp body | Flat back face on bed | Focuser slot opening faces up |
-| Clamp lid | Flat outer face on bed | |
-| Focuser knob gear | Flat face (non-herringbone side) on bed | |
-| Motor pinion | Flat face on bed | |
-| Electronics box | Open top facing up | |
-| Electronics lid | Flat outer face on bed | |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [RVO README](../rvo-horizon-60ed/README.md).
 
 ### Celestron NexStar 8SE
 
