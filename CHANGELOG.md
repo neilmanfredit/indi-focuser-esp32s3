@@ -10,6 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 - RVO Horizon 60 ED mount redesigned (rev 4): gear grips the coarse knob, adjustable bracket, printed straps, larger electronics box, single print plate. Rev 3 archived. Not yet test-fitted.
+- Celestron NexStar 8SE mount redesigned (rev 4) on the same principles. Celestron's cover plate is retained. Not yet test-fitted.
+- Parts common to both mounts moved to `3d_files/common/`.
 
 ---
 

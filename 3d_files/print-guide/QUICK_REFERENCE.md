@@ -52,15 +52,9 @@ All parts are on one ready-oriented plate, printed with the **gears** preset. Pa
 
 ## Celestron NexStar 8SE — parts list
 
-| # | Part | Qty | Settings | Orientation |
-|---|------|-----|----------|------------|
-| 1 | Rear cell plate | 1 | Structural | Flat back on bed |
-| 2 | Friction sleeve + gear | 1 | **Gears** | Gear face flat on bed |
-| 3 | Motor pinion | 1 | **Gears** | Flat face |
-| 4 | Electronics box | 1 | Structural | Open top up |
-| 5 | Electronics lid | 1 | Structural | Outer face |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [NexStar README](../celestron-nexstar-8se/README.md).
 
-> ⚠ Measure `focus_shaft_od` with calipers before printing part 2. Default 13.1 mm.
+> ⚠ Measure `knob_d` with calipers and print the fit gauge and template first. Default 13.1 mm.
 
 ---
 

@@ -118,13 +118,7 @@ All parts are on one ready-oriented plate, printed with the **gears** preset. Pa
 
 ### Celestron NexStar 8SE
 
-| Part | Orientation | Notes |
-|------|------------|-------|
-| Rear cell plate | Flat back face on bed | Motor housing boss faces up |
-| Friction sleeve + gear | Gear face flat on bed | Sleeve hub points up |
-| Motor pinion | Flat face on bed | |
-| Electronics box | Open top facing up | |
-| Electronics lid | Flat outer face on bed | |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [NexStar README](../celestron-nexstar-8se/README.md).
 
 ### SkyWatcher Explorer 200P
 
