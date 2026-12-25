@@ -6,6 +6,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+- RVO Horizon 60 ED mount redesigned (rev 4): gear grips the coarse knob, adjustable bracket, printed straps, larger electronics box, single print plate. Rev 3 archived. Not yet test-fitted.
+- Celestron NexStar 8SE mount redesigned (rev 4) on the same principles. Celestron's cover plate is retained. Not yet test-fitted.
+- Sky-Watcher Explorer 200P mount redesigned (rev 4): fixes with the focuser's own screws, no drilling. Knob size is an estimate. Not yet test-fitted.
+- Print guides updated: one plate per mount, no heat-set inserts.
+- Parts common to all mounts moved to `3d_files/common/`.
+
+---
+
 ## [1.0.0] — Initial release
 
 ### Added

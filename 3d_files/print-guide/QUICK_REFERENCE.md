@@ -44,48 +44,30 @@ One-page cheat sheet. Full details in [PRINT_GUIDE.md](PRINT_GUIDE.md).
 
 ## RVO Horizon 60 ED — parts list
 
-| # | Part | Qty | Settings | Flat face down |
-|---|------|-----|----------|---------------|
-| 1 | Clamp body | 1 | Structural | Back face |
-| 2 | Clamp lid | 1 | Structural | Outer face |
-| 3 | Focuser knob gear | 1 | **Gears** | Non-herringbone face |
-| 4 | Motor pinion | 1 | **Gears** | Flat face |
-| 5 | Electronics box | 1 | Structural | Open top up |
-| 6 | Electronics lid | 1 | Structural | Outer face |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [RVO README](../rvo-horizon-60ed/README.md).
+
+> ⚠ Measure `knob_d` with calipers and print the fit gauge first. Default 27.6 mm.
 
 ---
 
 ## Celestron NexStar 8SE — parts list
 
-| # | Part | Qty | Settings | Orientation |
-|---|------|-----|----------|------------|
-| 1 | Rear cell plate | 1 | Structural | Flat back on bed |
-| 2 | Friction sleeve + gear | 1 | **Gears** | Gear face flat on bed |
-| 3 | Motor pinion | 1 | **Gears** | Flat face |
-| 4 | Electronics box | 1 | Structural | Open top up |
-| 5 | Electronics lid | 1 | Structural | Outer face |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [NexStar README](../celestron-nexstar-8se/README.md).
 
-> ⚠ Measure `focus_shaft_od` with calipers before printing part 2. Default 13.1 mm.
+> ⚠ Measure `knob_d` with calipers and print the fit gauge and template first. Default 13.1 mm.
 
 ---
 
 ## SkyWatcher Explorer 200P — parts list
 
-| # | Part | Qty | Settings | Orientation |
-|---|------|-----|----------|------------|
-| 1 | Side bracket | 1 | Structural | Face plate flat on bed |
-| 2 | Drive gear | 1 | **Gears** | Flat face on bed |
-| 3 | Motor pinion | 1 | **Gears** | Flat face |
-| 4 | Electronics box | 1 | Structural | Open top up |
-| 5 | Electronics lid | 1 | Structural | Outer face |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [Explorer 200P README](../skywatcher-explorer-200p/README.md).
 
-> ⚠ Measure `focuser_body_w` with calipers before printing part 1. Default 76 mm.
+> ⚠ `knob_d` is an estimate (40 mm). Measure the knob, rebuild, and print the template first.
 
 ---
 
 ## Print order (recommended)
 
-1. Print gears first — quick dimensional test before committing to longer prints
-2. Test shaft bore fit and gear mesh by hand
-3. Print structural parts once gears are confirmed good
-4. Insert heat-set inserts last, after all test-fits pass
+1. Print the fit gauge or template and check it on the telescope
+2. Rebuild with your own measurements if needed
+3. Print the full plate

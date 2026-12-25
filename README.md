@@ -46,9 +46,7 @@ This project was inspired by the hardware design of [jlecomte/ascom-oag-focuser]
 
 ### Tools
 
-- Soldering iron (for heat-set inserts)
-- M3 and M2 heat-set inserts
-- M3 and M2 socket cap screws (see each SCAD file for exact quantities)
+- M3 and M4 screws, nuts and washers (listed in each mount's README)
 - Calipers (to verify your focuser dimensions before printing)
 
 ---
@@ -218,9 +216,9 @@ All mounts are **OpenSCAD parametric models**. Open in [OpenSCAD](https://opensc
 
 | Telescope | File | Key parameter | Default |
 |-----------|------|--------------|---------|
-| RVO Horizon 60 ED | `rvo_horizon_60ed_motor_mount.scad` | `focuser_body_w` | 58 mm |
-| Celestron NexStar 8SE | `nexstar_8se_motor_mount.scad` | `focus_shaft_od` | 13.1 mm |
-| SkyWatcher Explorer 200P | `sw_explorer_200p_motor_mount.scad` | `focuser_body_w` | 76 mm |
+| RVO Horizon 60 ED | `rvo_horizon_60ed_motor_mount.scad` | `knob_d` | 27.6 mm |
+| Celestron NexStar 8SE | `nexstar_8se_motor_mount.scad` | `knob_d` | 13.1 mm |
+| SkyWatcher Explorer 200P | `sw_explorer_200p_motor_mount.scad` | `knob_d` | 40 mm (estimate) |
 
 Each SCAD file produces all parts needed for that telescope: motor bracket/plate, drive gear, motor pinion, electronics box, and lid.
 

@@ -114,84 +114,32 @@ Correct orientation is critical — wrong orientation produces weak layer lines 
 
 ### RVO Horizon 60 ED
 
-| Part | Orientation | Notes |
-|------|------------|-------|
-| Clamp body | Flat back face on bed | Focuser slot opening faces up |
-| Clamp lid | Flat outer face on bed | |
-| Focuser knob gear | Flat face (non-herringbone side) on bed | |
-| Motor pinion | Flat face on bed | |
-| Electronics box | Open top facing up | |
-| Electronics lid | Flat outer face on bed | |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [RVO README](../rvo-horizon-60ed/README.md).
 
 ### Celestron NexStar 8SE
 
-| Part | Orientation | Notes |
-|------|------------|-------|
-| Rear cell plate | Flat back face on bed | Motor housing boss faces up |
-| Friction sleeve + gear | Gear face flat on bed | Sleeve hub points up |
-| Motor pinion | Flat face on bed | |
-| Electronics box | Open top facing up | |
-| Electronics lid | Flat outer face on bed | |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [NexStar README](../celestron-nexstar-8se/README.md).
 
 ### SkyWatcher Explorer 200P
 
-| Part | Orientation | Notes |
-|------|------------|-------|
-| Side bracket | Face plate flat on bed | Motor housing points up |
-| Drive gear | Flat face on bed | Grip hub points up |
-| Motor pinion | Flat face on bed | |
-| Electronics box | Open top facing up | |
-| Electronics lid | Flat outer face on bed | |
+All parts are on one ready-oriented plate, printed with the **gears** preset. Parts, screws and assembly: [Explorer 200P README](../skywatcher-explorer-200p/README.md).
 
 ---
 
 ## Plate layout suggestions
 
-You can print multiple parts together to save time. Suggested groupings for a 256×256 mm build plate:
-
-**Plate 1 — Gears (slow settings)**
-- Focuser knob gear (or drive gear)
-- Motor pinion
-- Use the gear preset (40 mm/s outer wall)
-
-**Plate 2 — Structural (faster settings)**
-- Clamp body / side bracket / rear cell plate
-- Electronics box
-- Use the structural preset (60 mm/s outer wall)
-
-**Plate 3 — Small parts**
-- Clamp lid / electronics lid
-- Any spare pinions
-
-Do not mix gears and structural parts on the same plate if using different speed profiles — Bambu Studio applies one process profile per plate (unless using multi-process mode).
+Each mount has one 3MF file in `3d_files/bambu-3mf/` with every part laid out on a single plate of about 249 x 249 mm. Use the gears preset for the whole plate.
 
 ---
 
 ## Post-print checks
 
-### Gears
-After printing, before installing heat-set inserts:
+Test the fit gauge or template on the telescope before printing the full plate.
 
-1. Test-mesh the large and small gear by hand
-2. Mesh should be smooth — slight resistance is fine, grinding or binding is not
-3. If binding: increase `gear_module` by 0.1 in the SCAD file, re-export, reprint
-4. If too loose/rattly: decrease `gear_module` by 0.1
-
-### Shaft bores
-1. The focuser shaft should slip into the gear bore with light finger pressure
-2. Not forced (too tight — ream gently with a round file or drill bit)
-3. Not loose/wobbly (too loose — reprint with bore diameter reduced by 0.1 mm)
-
-### Clamp / bracket
-1. Test-fit on the focuser before inserting any heat-set inserts
-2. The clamping slot should contact the focuser body without forcing
-3. Minor tightness: lightly file the contact faces — faster than reprinting
-
-### Heat-set inserts
-1. Soldering iron at 180–200°C, pointed brass tip
-2. Press slowly and perpendicular to the surface
-3. Stop flush with or 0.2 mm below the surface
-4. Let cool 60 seconds before applying any load
+- **Gears:** the motor plate slides to set the mesh. Aim for slight play, with no binding through a full turn.
+- **Knob bore:** should slide on by hand. If tight or loose, change `knob_d` and rebuild.
+- **Motor pinion:** should press on firmly. If not, change `shaft_fit` and rebuild.
+- **Inserts:** none of the mounts need heat-set inserts.
 
 ---
 
